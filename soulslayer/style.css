@@ -186,3 +186,6 @@ button:active{transform:translateY(2px);box-shadow:0 2px 0 #351c2d,0 5px 14px #0
 #pauseLayer{z-index:40}#pauseLayer .panel{max-width:360px}#pauseLayer .pause-copy{color:#bcaeae;font-size:11px;line-height:1.6}#pauseLayer button{width:100%;margin-top:10px}
 #message{max-width:min(90vw,520px);text-align:center;white-space:normal}
 @media(max-width:390px){#pauseToggle{right:78px;width:36px;height:36px;min-height:36px}.rightstats{right:120px;flex-wrap:wrap;max-width:calc(100% - 140px)}}
+
+@media(max-width:700px){.overlay{backdrop-filter:none!important}.bar i{transition:none}button{touch-action:manipulation}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
