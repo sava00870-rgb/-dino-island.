@@ -107,3 +107,33 @@ button{min-height:44px;border-radius:9px;padding:12px 18px;touch-action:manipula
 #stick{left:10px;width:98px;height:98px}
 #nub{left:27px;top:27px}
 }
+
+
+/* SOULSLAYER combat HUD + touch feedback */
+#comboHud{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 162px);transform:translateX(-50%) scale(.92);padding:6px 12px;border:1px solid #a77b6b;border-radius:999px;background:#171321e8;color:#d8c4b5;font:800 10px Manrope;letter-spacing:1.5px;opacity:0;transition:opacity .15s,transform .15s;pointer-events:none;text-shadow:0 0 10px #e9a56a66}
+#comboHud.active{opacity:1;transform:translateX(-50%) scale(1);color:#ffd18a;border-color:#e9ad75;box-shadow:0 0 18px #e9a56a33}
+#mobile button.cooling{filter:saturate(.55);opacity:.72;background:linear-gradient(145deg,#5a3b4c,#272333);border-color:#886b83}
+#mobile button{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#stick,#dash,#skill{touch-action:none;-webkit-tap-highlight-color:transparent}
+#nub{pointer-events:none}
+#message{pointer-events:none}
+#abilitybar{pointer-events:none}
+@media(max-width:700px){
+#comboHud{top:calc(env(safe-area-inset-top) + 151px);font-size:9px;padding:5px 10px}
+#bossbar{top:calc(env(safe-area-inset-top) + 121px)}
+#message{top:calc(env(safe-area-inset-top) + 145px)}
+#mobile{bottom:calc(env(safe-area-inset-bottom) + 10px)}
+#stick{width:112px;height:112px}
+#nub{left:34px;top:34px;width:40px;height:40px}
+.mobbuttons button{font-size:8px;font-weight:900}
+#abilitybar{bottom:calc(env(safe-area-inset-bottom) + 142px);gap:5px}
+.ability{width:clamp(36px,9.8vw,44px);height:clamp(36px,9.8vw,44px);border-radius:8px}
+.ability canvas{width:27px;height:27px}
+}
+@media(max-height:680px) and (max-width:700px){
+#abilitybar{bottom:calc(env(safe-area-inset-bottom) + 120px)}
+#mobile{height:96px}
+#stick{width:94px;height:94px}
+#nub{left:27px;top:27px}
+.mobbuttons button{width:56px;height:56px}
+}
