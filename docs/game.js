@@ -138,13 +138,13 @@ function buildRoomObstacles(){
   wall(-330,-115,110,22,'rune-wall');wall(330,115,110,22,'rune-wall');crate(-345,175);crate(345,-175);
  }else if(type==='shop'){
   wall(-250,-245,150,28,'counter');wall(250,-245,150,28,'counter');wall(-300,275,105,22,'shelf');wall(300,275,105,22,'shelf');
-  pillar(-365,10,22,'barrel');pillar(365,10,22,'barrel');pillar(-145,-310,13,'candle');pillar(145,-310,13,'candle');
+  pillar(-300,10,22,'barrel');pillar(300,10,22,'barrel');pillar(-145,-310,13,'candle');pillar(145,-310,13,'candle');
  }else if(type==='rest'){
   for(const x of [-300,300])for(const y of [-280,280])pillar(x,y,23,'camp-column');
   wall(-245,105,115,20,'bench');wall(245,105,115,20,'bench');pillar(-110,-245,18,'barrel');pillar(110,-245,18,'barrel');
  }else if(type==='altar'){
   for(const a of [0,Math.PI/3,Math.PI*2/3,Math.PI,Math.PI*4/3,Math.PI*5/3])pillar(Math.cos(a)*275,Math.sin(a)*275,23,'obelisk');
-  wall(-350,-25,58,18,'altar-rail');wall(350,25,58,18,'altar-rail');pillar(-120,-170,13,'candle');pillar(120,-170,13,'candle');
+  wall(-285,-25,58,18,'altar-rail');wall(285,25,58,18,'altar-rail');pillar(-120,-170,13,'candle');pillar(120,-170,13,'candle');
  }else if(type==='treasure'){
   for(const x of [-315,315])for(const y of [-300,300])pillar(x,y,25,'vault-column');
   wall(-250,-80,125,22,'vault-wall');wall(250,-80,125,22,'vault-wall');wall(-250,190,125,22,'vault-wall');wall(250,190,125,22,'vault-wall');
@@ -158,7 +158,7 @@ function buildRoomObstacles(){
   for(const x of [-355,355])for(const y of [-220,220])pillar(x,y,19,'rune-pillar');
  }else if(type==='event'){
   for(let i=0;i<8;i++){const a=i*Math.PI/4;pillar(Math.cos(a)*300,Math.sin(a)*300,18,'ritual-stone')}
-  wall(-355,0,22,95,'ritual-wall');wall(355,0,22,95,'ritual-wall');crate(-340,-185);crate(340,185);
+  wall(-300,0,22,95,'ritual-wall');wall(300,0,22,95,'ritual-wall');crate(-340,-185);crate(340,185);
  }
  currentRoom.layoutVersion=3;currentRoom.obstacles=obstacles.map(o=>({...o}));
 }
