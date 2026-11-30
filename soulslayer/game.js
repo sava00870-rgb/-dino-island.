@@ -2,7 +2,7 @@
 'use strict';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
-let W=0,H=0,dpr=1,last=0,elapsed=0,running=false,paused=false,leveling=false,dead=false,target=null,hudClock=0,drawClock=0,quality='high';shopOwned=JSON.parse(localStorage.getItem('sl_owned')||'[]'),gold=Number(localStorage.getItem('sl_gold')||0),sfxVolume=Number(localStorage.getItem('sl_sfx')||.45),musicVolume=Number(localStorage.getItem('sl_music')||.2),audio=null,musicGain=null,musicOsc=[];
+let W=0,H=0,dpr=1,last=0,elapsed=0,running=false,paused=false,leveling=false,dead=false,target=null,hudClock=0,drawClock=0,quality='high',shopOwned=JSON.parse(localStorage.getItem('sl_owned')||'[]'),gold=Number(localStorage.getItem('sl_gold')||0),sfxVolume=Number(localStorage.getItem('sl_sfx')||.45),musicVolume=Number(localStorage.getItem('sl_music')||.2),audio=null,musicGain=null,musicOsc=[];
 const keys={},mouse={x:0,y:0,down:false},joy={x:0,y:0,active:false};
 let player,enemies=[],orbs=[],particles=[],texts=[],obstacles=[],kills=0,spawnClock=0,boss=null,shake=0,comboCount=0,comboTimer=0,skillCycle=0,skillWaves=[],enemyShots=[],hazards=[],slashFx=[],wave=1;
 const skillNames=['ОГНЕННЫЙ КРУГ','ГРОЗОВАЯ ЦЕПЬ','ТЕНЕВОЙ ВЗРЫВ','ЛЕДЯНАЯ НОВА'];
