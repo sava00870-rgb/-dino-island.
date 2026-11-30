@@ -189,3 +189,14 @@ button:active{transform:translateY(2px);box-shadow:0 2px 0 #351c2d,0 5px 14px #0
 
 @media(max-width:700px){.overlay{backdrop-filter:none!important}.bar i{transition:none}button{touch-action:manipulation}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#abilitybar{align-items:center}
+.ability{overflow:hidden;position:relative}
+.ability.active{border-color:#ffe0a1;box-shadow:0 0 0 1px #e9b97866,0 0 15px #d99b5c55}
+.ability.active:after{content:"";position:absolute;inset:auto 4px 2px;height:2px;background:#f2c27b}
+.ability span{display:none!important}
+#abilityHint{position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);white-space:nowrap;font-size:8px;font-weight:900;letter-spacing:1px;color:#f2d4a9;text-shadow:0 2px 5px #000}
+.choice{display:grid;grid-template-columns:48px 1fr;grid-template-rows:auto auto auto;column-gap:12px;align-items:center;text-align:left}
+.choice .upgradeIcon{grid-column:1;grid-row:1/4;width:44px;height:44px;image-rendering:pixelated;filter:drop-shadow(0 0 7px #d8a1ff55);background:#171827;border:1px solid #7e697e;border-radius:8px;padding:3px}
+.choice strong,.choice span,.choice em{grid-column:2}.choice strong{margin:0 0 3px!important}.choice span{display:block}.choice em{margin-top:7px}
+@media(max-width:700px){#abilityHint{font-size:7px;bottom:-15px}.choice{grid-template-columns:42px 1fr;column-gap:9px;padding:12px}.choice .upgradeIcon{width:38px;height:38px}}
