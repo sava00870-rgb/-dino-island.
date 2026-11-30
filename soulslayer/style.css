@@ -243,3 +243,7 @@ button:active{transform:translateY(2px);box-shadow:0 2px 0 #351c2d,0 5px 14px #0
 #doorPrompt{max-width:min(92vw,420px);box-shadow:0 8px 24px #000c,0 0 18px #8ce8ff22}
 #roomHud{border-color:#b99a70;background:#111522ed;box-shadow:0 4px 16px #0008}
 @media(max-width:700px){#bountyHud{top:calc(env(safe-area-inset-top) + 108px)}#bossbar{top:calc(env(safe-area-inset-top) + 134px)}#message{top:calc(env(safe-area-inset-top) + 170px)}#roomHud{top:calc(env(safe-area-inset-top) + 198px)}}
+
+/* SOULSLAYER room architecture pass */
+#gameCanvas{image-rendering:pixelated}
+#roomHud{letter-spacing:.04em}

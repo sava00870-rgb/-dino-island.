@@ -104,15 +104,68 @@ function buildRoomExits(){
  if(!currentRoom||!dungeon)return[];return currentRoom.connections.map(id=>{const n=dungeon.byId[id];if(!n||n.state==='locked')return null;const dx=n.grid.x-currentRoom.grid.x,dy=n.grid.y-currentRoom.grid.y;return{x:dx?Math.sign(dx)*465:0,y:dy?Math.sign(dy)*465:0,to:id,dir:dx>0?'ВОСТОК':dx<0?'ЗАПАД':dy>0?'ЮГ':'СЕВЕР',label:roomTitle(n),type:n.type}}).filter(Boolean);
 }
 function buildRoomObstacles(){
- if(currentRoom?.obstacles){obstacles=currentRoom.obstacles.map(o=>({...o}));return}
- obstacles=[];const blocked=[];if(currentRoom&&dungeon)for(const id of currentRoom.connections){const n=dungeon.byId[id],dx=n.grid.x-currentRoom.grid.x,dy=n.grid.y-currentRoom.grid.y;blocked.push({x:dx?Math.sign(dx)*465:0,y:dy?Math.sign(dy)*465:0})}
- const rnd=dungeonRandom((currentRoom?.seed||1)^0x51ed270b),type=currentRoom?.type,base=quality==='low'?13:quality==='medium'?17:20,count=type==='shop'?5:type==='rest'?6:type==='altar'?9:type==='boss'?8:type==='miniboss'?10:type==='challenge'?Math.max(7,base-4):type==='trap'?base+3:base;
- for(let i=0,tries=0;i<count&&tries<count*18;tries++){const a=rnd()*Math.PI*2,r=135+rnd()*330,x=Math.cos(a)*r,y=Math.sin(a)*r;if(blocked.some(p=>Math.hypot(x-p.x,y-p.y)<125)||Math.hypot(x,y)<115)continue;const breakable=i%7===0;obstacles.push({x,y,r:breakable?15:12+rnd()*19,type:rnd(),kind:breakable?'crate':'rock',hp:breakable?3:0,maxHp:breakable?3:0});i=obstacles.length-1}
- currentRoom.obstacles=obstacles.map(o=>({...o}));
+ if(currentRoom?.layoutVersion===2&&Array.isArray(currentRoom.obstacles)){obstacles=currentRoom.obstacles.map(o=>({...o}));return}
+ obstacles=[];const type=currentRoom?.type,rnd=dungeonRandom((currentRoom?.seed||1)^0x51ed270b);
+ const pillar=(x,y,r=22,kind='pillar')=>obstacles.push({x,y,r,shape:'circle',kind,type:.7});
+ const wall=(x,y,w,h,kind='wall')=>obstacles.push({x,y,w,h,r:Math.max(w,h)*.5,shape:'rect',kind,type:.2});
+ const crate=(x,y)=>obstacles.push({x,y,r:16,shape:'rect',w:30,h:30,kind:'crate',type:.2,hp:3,maxHp:3});
+ // Every room gets a deliberate floor plan; the centre and door approaches stay open.
+ if(type==='combat'||type==='start'){
+  for(const x of [-285,285])for(const y of [-285,285])pillar(x,y,25);
+  wall(-185,0,90,24);wall(185,0,90,24);
+  wall(0,-315,110,20);wall(0,315,110,20);
+  crate(-350,0);crate(350,0);
+ }else if(type==='boss'){
+  for(const a of [0,Math.PI/2,Math.PI,Math.PI*1.5]){const x=Math.cos(a)*310,y=Math.sin(a)*310;pillar(x,y,30,'boss-column')}
+  for(const x of [-365,365]){wall(x,0,26,210);wall(x,-300,26,100);wall(x,300,26,100)}
+  wall(0,-345,150,24);wall(0,345,150,24);
+ }else if(type==='miniboss'){
+  for(const x of [-250,250])for(const y of [-250,250])pillar(x,y,27,'rune-pillar');
+  wall(-150,190,110,22);wall(150,-190,110,22);crate(-340,-90);crate(340,90);
+ }else if(type==='shop'){
+  wall(-250,-175,100,26,'counter');wall(250,-175,100,26,'counter');
+  pillar(-330,80,20,'barrel');pillar(330,80,20,'barrel');
+  wall(-210,285,90,22,'shelf');wall(210,285,90,22,'shelf');
+ }else if(type==='rest'){
+  for(const x of [-300,300])for(const y of [-250,250])pillar(x,y,24,'camp-column');
+  wall(-230,80,90,18,'bench');wall(230,80,90,18,'bench');
+ }else if(type==='altar'){
+  for(const x of [-255,255])for(const y of [-270,245])pillar(x,y,28,'obelisk');
+  wall(-330,-40,70,22,'altar-rail');wall(330,-40,70,22,'altar-rail');
+  pillar(-125,-165,16,'candle');pillar(125,-165,16,'candle');
+ }else if(type==='treasure'){
+  for(const x of [-300,300])for(const y of [-300,300])pillar(x,y,27,'vault-column');
+  wall(-210,25,115,22,'vault-wall');wall(210,25,115,22,'vault-wall');
+  crate(-335,115);crate(335,115);
+ }else if(type==='trap'){
+  for(const y of [-280,-140,140,280]){wall(-210,y,115,18,'trap-rail');wall(210,y,115,18,'trap-rail')}
+  for(const x of [-320,320])pillar(x,0,24,'spike-pillar');
+ }else if(type==='challenge'){
+  for(let i=0;i<4;i++){const x=(i%2?1:-1)*(150+(i%2)*65),y=-260+i*165;wall(x,y,70,22,'challenge-block')}
+  for(const x of [-330,330])for(const y of [-240,240])pillar(x,y,20,'rune-pillar');
+ }else if(type==='event'){
+  for(let i=0;i<8;i++){const a=i*Math.PI/4;pillar(Math.cos(a)*280,Math.sin(a)*280,18,'ritual-stone')}
+  wall(-350,0,24,100,'ritual-wall');wall(350,0,24,100,'ritual-wall');
+ }
+ // A few seeded breakables add variation without turning the room into random clutter.
+ const extra=quality==='low'?1:2;
+ for(let i=0;i<extra;i++){const side=i%2?1:-1;crate(side*(350+rnd()*35),side*(170+rnd()*90))}
+ currentRoom.layoutVersion=2;currentRoom.obstacles=obstacles.map(o=>({...o}));
 }
 function resolveObstacleCollision(entity){
- for(const o of obstacles){const dx=entity.x-o.x,dy=entity.y-o.y,d=Math.hypot(dx,dy)||.001,min=(entity.r||12)+o.r;if(d<min){entity.x+=dx/d*(min-d);entity.y+=dy/d*(min-d)}}
- entity.x=Math.max(-520+(entity.r||12),Math.min(520-(entity.r||12),entity.x));entity.y=Math.max(-520+(entity.r||12),Math.min(520-(entity.r||12),entity.y));
+ const radius=entity.r||12;
+ for(const o of obstacles){
+  if(o.shape==='rect'){
+   const hw=(o.w||o.r*2)/2,hh=(o.h||o.r*2)/2;
+   const cx=Math.max(o.x-hw,Math.min(o.x+hw,entity.x)),cy=Math.max(o.y-hh,Math.min(o.y+hh,entity.y));
+   let dx=entity.x-cx,dy=entity.y-cy,d=Math.hypot(dx,dy);
+   if(d<radius){
+    if(d<.001){const left=Math.abs(entity.x-(o.x-hw)),right=Math.abs((o.x+hw)-entity.x),top=Math.abs(entity.y-(o.y-hh)),bottom=Math.abs((o.y+hh)-entity.y),m=Math.min(left,right,top,bottom);if(m===left)dx=-1;else if(m===right)dx=1;else if(m===top)dy=-1;else dy=1;d=1}
+    entity.x+=dx/d*(radius-d);entity.y+=dy/d*(radius-d);
+   }
+  }else{const dx=entity.x-o.x,dy=entity.y-o.y,d=Math.hypot(dx,dy)||.001,min=radius+o.r;if(d<min){entity.x+=dx/d*(min-d);entity.y+=dy/d*(min-d)}}
+ }
+ entity.x=Math.max(-510+radius,Math.min(510-radius,entity.x));entity.y=Math.max(-510+radius,Math.min(510-radius,entity.y));
 }
 function enterDungeonRoom(id,resume=false,saved=null){
  if(!dungeon||!dungeon.byId[id])return;const n=dungeon.byId[id],wasCleared=n.state==='cleared';currentRoom=n;n.discovered=true;if(!wasCleared)n.state='active';
@@ -221,6 +274,33 @@ for(let w of skillWaves)w.life-=dt;skillWaves=skillWaves.filter(w=>w.life>0);for
 if(!roomCleared&&roomKills>=roomGoal&&enemies.length===0&&!boss)completeDungeonRoom();nearDoor=null;if(roomCleared){let best=120;for(const door of roomExits){const dist=Math.hypot(player.x-door.x,player.y-door.y);if(dist<best){best=dist;nearDoor=door}}}if(doorPrompt){if(nearDoor){doorPrompt.classList.remove('hidden');$('doorLabel').textContent=nearDoor.dir+' · '+nearDoor.label}else doorPrompt.classList.add('hidden')}if((hudClock+=dt)>=.12){hudClock=0;updateHud()}}
 const floorTileCache=new Map();function getFloorTile(theme,index,v){const key=arenaPalettes.indexOf(theme)+':'+index+':'+v;if(floorTileCache.has(key))return floorTileCache.get(key);const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle=(index&1)?theme.a:theme.b;g.fillRect(0,0,64,64);g.strokeStyle=theme.grid;g.lineWidth=1;g.strokeRect(.5,.5,63,63);if(v<4){g.fillStyle=theme.detail;g.fillRect(12+v*7,17,3,2);g.fillRect(39,42+v,2,3)}if(v===1){g.strokeStyle='#34303a';g.beginPath();g.moveTo(8,52);g.lineTo(24,39);g.lineTo(31,45);g.stroke()}floorTileCache.set(key,c);return c}
 
+function drawRoomArchitecture(ox,oy,theme){
+ if(!currentRoom)return;const t=currentRoom.type;
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ // Raised room perimeter with visible masonry joints and real door openings.
+ const has=(dir)=>currentRoom.connections.some(id=>{const n=dungeon?.byId[id];if(!n)return false;const dx=n.grid.x-currentRoom.grid.x,dy=n.grid.y-currentRoom.grid.y;return dir==='N'?dy<0:dir==='S'?dy>0:dir==='W'?dx<0:dx>0});
+ const hwall=(x,w,y)=>{ctx.fillStyle='#171923';ctx.fillRect(x+ox,y+oy,w,30);ctx.fillStyle='#4c4c58';ctx.fillRect(x+ox,y+oy,w,8);ctx.fillStyle='#292b38';for(let q=0;q<w;q+=52){ctx.fillRect(x+ox+q+2,y+oy+10,46,17);ctx.fillStyle='#67616b';ctx.fillRect(x+ox+q+3,y+oy+10,44,3);ctx.fillStyle='#292b38'}};
+ const vwall=(x,y,h)=>{ctx.fillStyle='#171923';ctx.fillRect(x+ox,y+oy,30,h);ctx.fillStyle='#4c4c58';ctx.fillRect(x+ox,y+oy,8,h);ctx.fillStyle='#292b38';for(let q=0;q<h;q+=52){ctx.fillRect(x+ox+10,y+oy+q+2,17,46);ctx.fillStyle='#67616b';ctx.fillRect(x+ox+10,y+oy+q+3,3,44);ctx.fillStyle='#292b38'}};
+ if(has('N')){hwall(-535,465,-535);hwall(70,465,-535)}else hwall(-535,1070,-535);
+ if(has('S')){hwall(-535,465,505);hwall(70,465,505)}else hwall(-535,1070,505);
+ if(has('W')){vwall(-535,-535,465);vwall(-535,70,465)}else vwall(-535,-535,1070);
+ if(has('E')){vwall(505,-535,465);vwall(505,70,465)}else vwall(505,-535,1070);
+ // Door lintels and floor thresholds; all entrances are aligned to map connections.
+ const door=(x,y,vertical)=>{ctx.fillStyle='#171923';ctx.fillRect(x+ox-(vertical?14:65),y+oy-(vertical?65:14),vertical?28:130,vertical?130:28);ctx.strokeStyle=theme.accent;ctx.lineWidth=4;ctx.strokeRect(x+ox-(vertical?14:65),y+oy-(vertical?65:14),vertical?28:130,vertical?130:28);ctx.fillStyle='#9cecff';ctx.globalAlpha=.28;ctx.fillRect(x+ox-(vertical?5:53),y+oy-(vertical?53:5),vertical?10:106,vertical?106:10);ctx.globalAlpha=1};
+ for(const id of currentRoom.connections){const n=dungeon?.byId[id];if(!n)continue;const dx=n.grid.x-currentRoom.grid.x,dy=n.grid.y-currentRoom.grid.y;if(dx)door(Math.sign(dx)*465,0,true);else door(0,Math.sign(dy)*465,false)}
+ // Room-specific floor inlays make the plan readable even before enemies appear.
+ ctx.globalAlpha=.22;ctx.strokeStyle=theme.accent;ctx.lineWidth=3;
+ if(t==='boss'||t==='miniboss'){ctx.beginPath();ctx.arc(ox,oy,255,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(ox,oy,190,0,Math.PI*2);ctx.stroke();for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.beginPath();ctx.moveTo(ox+Math.cos(a)*190,oy+Math.sin(a)*190);ctx.lineTo(ox+Math.cos(a)*255,oy+Math.sin(a)*255);ctx.stroke()}}
+ else if(t==='trap'){for(let y=-300;y<=300;y+=150){ctx.beginPath();ctx.moveTo(ox-285,oy+y);ctx.lineTo(ox+285,oy+y);ctx.stroke()}}
+ else if(t==='altar'||t==='treasure'||t==='event'){ctx.beginPath();ctx.arc(ox,oy-165,145,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(ox,oy-165,115,0,Math.PI*2);ctx.stroke()}
+ else if(t==='shop'||t==='rest'){ctx.strokeRect(ox-390,oy-330,780,660)}
+ else {ctx.strokeRect(ox-365,oy-365,730,730)}
+ ctx.globalAlpha=1;
+ // Corner torches, cheap flat shapes, no expensive blur on mobile.
+ const torch=(x,y)=>{ctx.fillStyle='#30252c';ctx.fillRect(ox+x-5,oy+y-8,10,18);ctx.fillStyle=t==='altar'||t==='event'?'#b89aff':'#f0a35e';ctx.fillRect(ox+x-2,oy+y-15,4,9);if(quality==='high'){ctx.globalAlpha=.22;ctx.fillRect(ox+x-9,oy+y-22,18,20);ctx.globalAlpha=1}};
+ for(const x of [-470,470])for(const y of [-470,470])torch(x,y);
+ ctx.restore();
+}
 function drawRoomFeature(ox,oy){
  if(!currentRoom)return;const type=currentRoom.type,x=ox,y=oy-165;ctx.save();ctx.imageSmoothingEnabled=false;
  if(type==='shop'){ctx.fillStyle='#49313a';ctx.fillRect(x-32,y-3,64,35);ctx.fillStyle='#bd6b5e';ctx.fillRect(x-36,y-24,72,16);ctx.fillStyle='#e4b27a';ctx.fillRect(x-36,y-24,12,16);ctx.fillRect(x-12,y-24,12,16);ctx.fillRect(x+12,y-24,12,16);ctx.fillStyle='#332633';ctx.fillRect(x-26,y+4,52,8);ctx.fillStyle='#e1c18b';ctx.fillRect(x-4,y+8,8,11)}
@@ -236,7 +316,7 @@ function drawRoomFeature(ox,oy){
 
 function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);let ox=W/2-player.x,oy=H/2-player.y;ctx.save();if(shake)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);ctx.fillStyle='#111522';ctx.fillRect(0,0,W,H);
 const roomPalette={shop:0,rest:0,altar:3,treasure:2,trap:1,challenge:2,event:3,boss:2,miniboss:1};let theme=arenaPalettes[roomPalette[currentRoom?.type]??((roomIndex-1)%arenaPalettes.length)];let tile=64;for(let x=Math.floor((player.x-W/2)/tile)*tile;x<player.x+W/2+tile;x+=tile)for(let y=Math.floor((player.y-H/2)/tile)*tile;y<player.y+H/2+tile;y+=tile){let sx=x+ox,sy=y+oy,cell=Math.floor(x/tile)+Math.floor(y/tile),v=Math.abs(Math.floor(x/64)*17+Math.floor(y/64)*31)%11;ctx.drawImage(getFloorTile(theme,cell,v),sx,sy)}
-ctx.strokeStyle=theme.accent;ctx.lineWidth=7;ctx.globalAlpha=.8;ctx.strokeRect(roomCenterX-535+ox,roomCenterY-535+oy,1070,1070);ctx.globalAlpha=1;for(const door of roomExits){let gx=door.x+ox,gy=door.y+oy;ctx.save();ctx.shadowColor='#8ce8ff';ctx.shadowBlur=quality==='low'?0:16;ctx.strokeStyle=door.type==='treasure'?'#f2ca80':'#a9eaff';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(gx,gy,23,34,0,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#9cecff22';ctx.fill();ctx.restore();ctx.fillStyle='#d9f8ff';ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.fillText(door.label.slice(0,18),gx,gy+48)}drawRoomFeature(ox,oy);for(let o of obstacles){let x=o.x+ox,y=o.y+oy;if(x<-70||y<-70||x>W+70||y>H+70)continue;ctx.fillStyle='#090d16';ctx.beginPath();ctx.ellipse(x,y+o.r*.68,o.r*1.35,o.r*.65,0,0,Math.PI*2);ctx.fill();if(o.kind==='crate'){ctx.fillStyle='#76513c';ctx.fillRect(x-o.r,y-o.r,o.r*2,o.r*2);ctx.strokeStyle='#d0a06a';ctx.lineWidth=3;ctx.strokeRect(x-o.r+2,y-o.r+2,o.r*2-4,o.r*2-4);ctx.beginPath();ctx.moveTo(x-o.r+3,y-o.r+3);ctx.lineTo(x+o.r-3,y+o.r-3);ctx.moveTo(x+o.r-3,y-o.r+3);ctx.lineTo(x-o.r+3,y+o.r-3);ctx.stroke();ctx.fillStyle='#160f16';ctx.fillRect(x-o.r,y-o.r-7,o.r*2,3);ctx.fillStyle='#f0c17a';ctx.fillRect(x-o.r,y-o.r-7,o.r*2*Math.max(0,o.hp/o.maxHp),3)}else if(o.type>.5){ctx.fillStyle='#39434a';ctx.beginPath();ctx.moveTo(x-o.r,y+o.r*.45);ctx.lineTo(x-o.r*.7,y-o.r*.7);ctx.lineTo(x+o.r*.1,y-o.r*1.2);ctx.lineTo(x+o.r,y-o.r*.2);ctx.lineTo(x+o.r*.75,y+o.r*.6);ctx.closePath();ctx.fill();ctx.fillStyle='#667078';ctx.fillRect(x-o.r*.25,y-o.r*.72,5,4)}else{ctx.fillStyle='#3c303a';ctx.fillRect(x-o.r*.22,y-o.r*1.45,o.r*.44,o.r*1.7);ctx.fillStyle='#55404a';ctx.beginPath();ctx.arc(x,y-o.r*1.5,o.r*.8,0,Math.PI*2);ctx.fill();ctx.fillStyle='#b36c59';ctx.fillRect(x-2,y-o.r*1.55,4,3)}}
+drawRoomArchitecture(ox,oy,theme);ctx.strokeStyle=theme.accent;ctx.lineWidth=3;ctx.globalAlpha=.35;ctx.strokeRect(roomCenterX-535+ox,roomCenterY-535+oy,1070,1070);ctx.globalAlpha=1;for(const door of roomExits){let gx=door.x+ox,gy=door.y+oy;ctx.save();ctx.shadowColor='#8ce8ff';ctx.shadowBlur=quality==='low'?0:16;ctx.strokeStyle=door.type==='treasure'?'#f2ca80':'#a9eaff';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(gx,gy,23,34,0,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#9cecff22';ctx.fill();ctx.restore();ctx.fillStyle='#d9f8ff';ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.fillText(door.label.slice(0,18),gx,gy+48)}drawRoomFeature(ox,oy);for(let o of obstacles){let x=o.x+ox,y=o.y+oy;if(x<-70||y<-70||x>W+70||y>H+70)continue;ctx.fillStyle='#090d16';ctx.beginPath();ctx.ellipse(x,y+o.r*.68,o.r*1.35,o.r*.65,0,0,Math.PI*2);ctx.fill();if(o.kind==='crate'){ctx.fillStyle='#76513c';ctx.fillRect(x-o.r,y-o.r,o.r*2,o.r*2);ctx.strokeStyle='#d0a06a';ctx.lineWidth=3;ctx.strokeRect(x-o.r+2,y-o.r+2,o.r*2-4,o.r*2-4);ctx.beginPath();ctx.moveTo(x-o.r+3,y-o.r+3);ctx.lineTo(x+o.r-3,y+o.r-3);ctx.moveTo(x+o.r-3,y-o.r+3);ctx.lineTo(x-o.r+3,y+o.r-3);ctx.stroke();ctx.fillStyle='#160f16';ctx.fillRect(x-o.r,y-o.r-7,o.r*2,3);ctx.fillStyle='#f0c17a';ctx.fillRect(x-o.r,y-o.r-7,o.r*2*Math.max(0,o.hp/o.maxHp),3)}else if(o.shape==='rect'){const w=o.w||o.r*2,h=o.h||o.r*2;ctx.fillStyle='#10121b';ctx.fillRect(x-w/2+4,y-h/2+8,w,h);ctx.fillStyle=o.kind==='counter'?'#674a3c':o.kind==='trap-rail'?'#743b4a':o.kind==='bench'?'#59453b':'#41434f';ctx.fillRect(x-w/2,y-h/2,w,h);ctx.fillStyle='#77717a';ctx.fillRect(x-w/2,y-h/2,w,Math.max(4,h*.18));ctx.strokeStyle='#242431';ctx.lineWidth=2;ctx.strokeRect(x-w/2,y-h/2,w,h);if(o.kind==='trap-rail'){ctx.fillStyle='#e47782';for(let q=-w/2+8;q<w/2-4;q+=18){ctx.beginPath();ctx.moveTo(x+q,y-h/2);ctx.lineTo(x+q+7,y-h/2-9);ctx.lineTo(x+q+14,y-h/2);ctx.fill()}}}else if(o.kind==='pillar'||o.kind==='boss-column'||o.kind==='rune-pillar'||o.kind==='obelisk'||o.kind==='vault-column'||o.kind==='ritual-stone'||o.kind==='spike-pillar'||o.kind==='candle'||o.kind==='camp-column'||o.kind==='barrel'){ctx.fillStyle='#10121b';ctx.beginPath();ctx.ellipse(x,y+o.r*.75,o.r*1.35,o.r*.7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=o.kind==='obelisk'||o.kind==='rune-pillar'?'#63517f':o.kind==='boss-column'?'#603d4a':'#51515e';ctx.fillRect(x-o.r*.72,y-o.r*.8,o.r*1.44,o.r*1.65);ctx.fillStyle='#8a8490';ctx.fillRect(x-o.r*.72,y-o.r*.8,o.r*1.44,5);ctx.fillStyle='#292b38';ctx.fillRect(x-o.r*.72,y+o.r*.65,o.r*1.44,5);if(o.kind==='obelisk'||o.kind==='rune-pillar'){ctx.fillStyle='#b89aff';ctx.fillRect(x-3,y-o.r*.4,6,8)}}else if(o.type>.5){ctx.fillStyle='#39434a';ctx.beginPath();ctx.moveTo(x-o.r,y+o.r*.45);ctx.lineTo(x-o.r*.7,y-o.r*.7);ctx.lineTo(x+o.r*.1,y-o.r*1.2);ctx.lineTo(x+o.r,y-o.r*.2);ctx.lineTo(x+o.r*.75,y+o.r*.6);ctx.closePath();ctx.fill();ctx.fillStyle='#667078';ctx.fillRect(x-o.r*.25,y-o.r*.72,5,4)}else{ctx.fillStyle='#3c303a';ctx.fillRect(x-o.r*.22,y-o.r*1.45,o.r*.44,o.r*1.7);ctx.fillStyle='#55404a';ctx.beginPath();ctx.arc(x,y-o.r*1.5,o.r*.8,0,Math.PI*2);ctx.fill();ctx.fillStyle='#b36c59';ctx.fillRect(x-2,y-o.r*1.55,4,3)}}
 for(let o of orbs){let x=o.x+ox,y=o.y+oy;ctx.fillStyle='#b38aff';if(quality==='high'){ctx.shadowColor='#9b73ff';ctx.shadowBlur=8}ctx.fillRect(x-4,y-4,8,8);ctx.shadowBlur=0}
 for(let shot of enemyShots){let x=shot.x+ox,y=shot.y+oy;ctx.fillStyle='#b7a5ff';if(quality==='high'){ctx.shadowColor='#9478ff';ctx.shadowBlur=8}ctx.beginPath();ctx.arc(x,y,shot.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0}
 for(let h of hazards){let p=1-h.life/h.max;ctx.save();ctx.globalAlpha=.35+.55*(1-p);ctx.strokeStyle=h.color;ctx.lineWidth=3;if(quality==='high'){ctx.shadowColor=h.color;ctx.shadowBlur=8}ctx.beginPath();ctx.arc(h.x+ox,h.y+oy,h.r*(.45+.55*p),0,Math.PI*2);ctx.stroke();ctx.restore()}
