@@ -247,3 +247,30 @@ button:active{transform:translateY(2px);box-shadow:0 2px 0 #351c2d,0 5px 14px #0
 /* SOULSLAYER room architecture pass */
 #gameCanvas{image-rendering:pixelated}
 #roomHud{letter-spacing:.04em}
+
+/* SOULSLAYER: cohesive dark-fantasy HUD and readable mobile controls */
+:root{--sl-gold:#e8c58b;--sl-copper:#bd6b5e;--sl-panel:#111521;--sl-line:#927b76}
+#hud .brand{color:#f5ead9;text-shadow:0 2px 10px #000,0 0 18px #c17b6955}
+#hud .brand span{color:#e18b70}
+#roomHud{border:1px solid #8b747055!important;background:linear-gradient(90deg,#0c101be8,#211b2bdc)!important;box-shadow:0 8px 24px #0008!important;border-radius:8px!important}
+#roomHud b{color:var(--sl-gold)!important;letter-spacing:1.5px}
+#roomHud span{color:#c5b7ad!important}
+#abilitybar .ability{border-radius:10px;background:linear-gradient(145deg,#393044f5,#111522f8);border-color:#b18d83}
+#abilitybar .ability canvas{filter:drop-shadow(0 0 7px #d7b3ff88)}
+#abilitybar .ability span{border-radius:4px;color:#f4d9ac}
+#shopQuick:before{content:"◈";margin-right:7px;color:#e8c58b}
+#play:before{content:"✦";margin-right:10px;color:#ffe2a8}
+#shopOpen:before{content:"◇ ";color:#e8c58b}
+#settingsOpen:before{content:"⚙ ";color:#b9c9e8}
+#statsOpen:before{content:"▤ ";color:#d4b6e9}
+#pauseToggle{border-radius:9px!important;border:1px solid #b18d83!important;background:linear-gradient(145deg,#373044,#111522)!important}
+#mobile #stick{border-color:#d7b18b77;background:radial-gradient(circle,#3c3144aa,#0d111dcc)!important;box-shadow:0 5px 20px #0008}
+#mobile #nub{background:linear-gradient(145deg,#e2a17b,#75404e)!important;border-color:#f2c59a}
+@media(max-width:700px){
+ #roomHud{top:calc(env(safe-area-inset-top) + 157px)!important;max-width:calc(100% - 28px)!important;padding:7px 10px!important}
+ #roomHud b{font-size:9px!important}
+ #roomHud span{font-size:8px!important}
+ #abilitybar{gap:7px!important}
+ #abilitybar .ability{border-radius:9px!important}
+ .panel{border-radius:12px!important}
+}
