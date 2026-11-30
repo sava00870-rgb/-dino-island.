@@ -207,3 +207,5 @@ button:active{transform:translateY(2px);box-shadow:0 2px 0 #351c2d,0 5px 14px #0
 #bountyHud div{height:4px;background:#30303c;border-radius:5px;overflow:hidden}
 #bountyFill{display:block;width:0;height:100%;background:linear-gradient(90deg,#a875d9,#f1c77f);transition:width .18s}
 @media(max-width:700px){#bountyHud{top:82px;width:min(210px,55vw);padding:5px 7px}#bountyHud b{font-size:8px}#bountyHud span{font-size:9px}}
+
+#bossname{letter-spacing:1.2px}
