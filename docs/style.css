@@ -306,3 +306,31 @@ button:active{transform:translateY(2px);box-shadow:0 2px 0 #351c2d,0 5px 14px #0
  #abilitybar .ability{width:clamp(37px,10vw,44px);height:clamp(37px,10vw,44px)}
 }
 @media(orientation:landscape) and (max-height:520px){#altarChoice .choices{grid-template-columns:repeat(3,minmax(0,1fr))}#altarChoice .choice{min-height:110px}}
+
+/* MOBILE HUD REWORK — avoid stacked objective panels on narrow screens */
+@media(max-width:700px){
+ .top{top:calc(env(safe-area-inset-top) + 5px)!important;left:9px!important;right:9px!important;gap:6px!important}
+ .brand{font-size:12px!important}
+ .brand small{font-size:5px!important}
+ .stats{gap:4px!important;padding:5px 6px!important}
+ .stat label,.stat b{font-size:6px!important}
+ .bar{height:6px!important}
+ .rightstats{top:calc(env(safe-area-inset-top) + 78px)!important;left:9px!important;right:9px!important;justify-content:center!important;gap:4px!important}
+ .rightstats span{font-size:7px!important;padding:4px 5px!important}
+ #pauseToggle,#mapToggle{top:calc(env(safe-area-inset-top) + 76px)!important}
+ #bountyHud{top:calc(env(safe-area-inset-top) + 116px)!important;width:min(190px,52vw)!important;padding:4px 6px!important}
+ #bountyHud b{font-size:7px!important}
+ #bountyHud span{font-size:8px!important;margin:2px 0 3px!important}
+ #bossbar{top:calc(env(safe-area-inset-top) + 160px)!important;padding:5px 9px!important}
+ #bossbar label{font-size:8px!important}
+ #roomHud{top:calc(env(safe-area-inset-top) + 198px)!important;padding:5px 8px!important}
+ #roomHud b{font-size:8px!important}
+ #roomHud span{font-size:7px!important}
+ #message{top:calc(env(safe-area-inset-top) + 237px)!important;font-size:8px!important;padding:4px 8px!important}
+}
+@media(max-width:390px){
+ .rightstats span{font-size:6px!important;padding:4px 4px!important}
+ #pauseToggle{right:7px!important}
+ #mapToggle{right:51px!important}
+ #bountyHud{width:48vw!important}
+}

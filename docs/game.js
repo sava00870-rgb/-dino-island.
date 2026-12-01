@@ -119,7 +119,7 @@ function buildRoomExits(){
  if(!currentRoom||!dungeon)return[];return currentRoom.connections.map(id=>{const n=dungeon.byId[id];if(!n||n.state==='locked')return null;const dx=n.grid.x-currentRoom.grid.x,dy=n.grid.y-currentRoom.grid.y;return{x:dx?Math.sign(dx)*465:0,y:dy?Math.sign(dy)*465:0,to:id,dir:dx>0?'ВОСТОК':dx<0?'ЗАПАД':dy>0?'ЮГ':'СЕВЕР',label:roomTitle(n),type:n.type}}).filter(Boolean);
 }
 function buildRoomObstacles(){
- if(currentRoom?.layoutVersion===3&&Array.isArray(currentRoom.obstacles)){obstacles=currentRoom.obstacles.map(o=>({...o}));return}
+ if(currentRoom?.layoutVersion===4&&Array.isArray(currentRoom.obstacles)){obstacles=currentRoom.obstacles.map(o=>({...o}));return}
  obstacles=[];const type=currentRoom?.type;
  const pillar=(x,y,r=22,kind='pillar')=>obstacles.push({x,y,r,shape:'circle',kind,type:.7});
  const wall=(x,y,w,h,kind='wall')=>obstacles.push({x,y,w,h,r:Math.max(w,h)*.5,shape:'rect',kind,type:.2});
@@ -160,7 +160,17 @@ function buildRoomObstacles(){
   for(let i=0;i<8;i++){const a=i*Math.PI/4;pillar(Math.cos(a)*300,Math.sin(a)*300,18,'ritual-stone')}
   wall(-300,0,22,95,'ritual-wall');wall(300,0,22,95,'ritual-wall');crate(-340,-185);crate(340,185);
  }
- currentRoom.layoutVersion=3;currentRoom.obstacles=obstacles.map(o=>({...o}));
+ // Extra cover and broken masonry make standard combat rooms less empty.
+   if(type==='combat'){
+    for(const x of [-185,185])for(const y of [-155,155])pillar(x,y,17,'broken-column');
+    wall(-95,-255,74,18,'broken-wall');wall(95,255,74,18,'broken-wall');
+    crate(-285,-20);crate(285,20);
+   }else if(type==='boss'){
+    for(const x of [-175,175])for(const y of [-185,185])pillar(x,y,20,'boss-column');
+   }else if(type==='treasure'){
+    for(const x of [-155,155])for(const y of [-245,245])pillar(x,y,17,'vault-column');
+   }
+  currentRoom.layoutVersion=4;currentRoom.obstacles=obstacles.map(o=>({...o}));
 }
 function resolveObstacleCollision(entity){
  const radius=entity.r||12;
@@ -275,10 +285,10 @@ function skill(type){
  if(type<0||type>3||player.skillCd[type]>0)return;player.skillCd[type]=player.skillCooldowns[type];
  
  sound(type===1?680:type===0?260:type===2?410:520,.35,type===0?'sawtooth':type===1?'triangle':type===2?'square':'sine',.2);
- if(type===0){skillWaves.push({x:player.x,y:player.y,r:12,max:235,life:.55,color:'#ff8a45'});for(let e of [...enemies])if(Math.hypot(e.x-player.x,e.y-player.y)<235)damageEnemy(e,player.skillDamage*1.35*player.fireBonus);if(boss&&Math.hypot(boss.x-player.x,boss.y-player.y)<250){boss.hp-=player.skillDamage*1.35*player.fireBonus;boss.flash=.2}}
+ if(type===0){skillWaves.push({x:player.x,y:player.y,r:12,max:235,life:.55,duration:.55,color:'#ff8a45'});for(let e of [...enemies])if(Math.hypot(e.x-player.x,e.y-player.y)<235)damageEnemy(e,player.skillDamage*1.35*player.fireBonus);if(boss&&Math.hypot(boss.x-player.x,boss.y-player.y)<250){boss.hp-=player.skillDamage*1.35*player.fireBonus;boss.flash=.2}}
  else if(type===1){let pool=[...enemies].sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y)).slice(0,5+player.lightningExtra),x=player.x,y=player.y;for(let e of pool){skillWaves.push({x1:x,y1:y,x2:e.x,y2:e.y,life:.28,color:'#8ce8ff',line:true});damageEnemy(e,player.skillDamage*.85);x=e.x;y=e.y}if(boss&&Math.hypot(boss.x-player.x,boss.y-player.y)<310){skillWaves.push({x1:x,y1:y,x2:boss.x,y2:boss.y,life:.3,color:'#8ce8ff',line:true});boss.hp-=player.skillDamage*.85;boss.flash=.2}}
- else if(type===2){skillWaves.push({x:player.x,y:player.y,r:8,max:player.shadowRadius,life:.42,color:'#a887ff'});for(let e of [...enemies])if(Math.hypot(e.x-player.x,e.y-player.y)<player.shadowRadius)damageEnemy(e,player.skillDamage*player.shadowPower);if(boss&&Math.hypot(boss.x-player.x,boss.y-player.y)<220){boss.hp-=player.skillDamage*player.shadowPower;boss.flash=.2}}
- else{skillWaves.push({x:player.x,y:player.y,r:8,max:215,life:.6,color:'#8ce8ff'});for(let e of [...enemies])if(Math.hypot(e.x-player.x,e.y-player.y)<215){damageEnemy(e,player.skillDamage*.72);e.freeze=Math.max(e.freeze||0,player.iceDuration)}if(boss&&Math.hypot(boss.x-player.x,boss.y-player.y)<220){boss.hp-=player.skillDamage*.72;boss.flash=.2;boss.slow=1.2}}
+ else if(type===2){skillWaves.push({x:player.x,y:player.y,r:8,max:player.shadowRadius,life:.42,duration:.42,color:'#a887ff'});for(let e of [...enemies])if(Math.hypot(e.x-player.x,e.y-player.y)<player.shadowRadius)damageEnemy(e,player.skillDamage*player.shadowPower);if(boss&&Math.hypot(boss.x-player.x,boss.y-player.y)<220){boss.hp-=player.skillDamage*player.shadowPower;boss.flash=.2}}
+ else{skillWaves.push({x:player.x,y:player.y,r:8,max:215,life:.6,duration:.6,color:'#8ce8ff'});for(let e of [...enemies])if(Math.hypot(e.x-player.x,e.y-player.y)<215){damageEnemy(e,player.skillDamage*.72);e.freeze=Math.max(e.freeze||0,player.iceDuration)}if(boss&&Math.hypot(boss.x-player.x,boss.y-player.y)<220){boss.hp-=player.skillDamage*.72;boss.flash=.2;boss.slow=1.2}}
  if(boss&&boss.hp<=0){gold+=100;save();boss=null;player.xp+=65;checkLevel();burst(player.x,player.y,'#f8c46a',65);floatText(player.x,player.y-60,'БОСС ПОВЕРЖЕН +100 ЗОЛОТА','#ffe4a3')}
  burst(player.x,player.y,type===0?'#ff8a45':type===1?'#8ce8ff':type===2?'#a887ff':'#a9edff',type===1?20:45);shake=type===1?6:10;updateHud();
 }
@@ -456,12 +466,12 @@ for(let e of enemies){
 }
 if(boss){let x=boss.x+ox,y=boss.y+oy;ctx.fillStyle='#08070e';ctx.beginPath();ctx.ellipse(x,y+35,52,20,0,0,Math.PI*2);ctx.fill();ctx.save();ctx.imageSmoothingEnabled=false;if(quality==='high'){ctx.shadowColor='#e14e66';ctx.shadowBlur=12}if(boss.flash&&quality!=='low')ctx.filter='brightness(1.5)';ctx.translate(x,y);ctx.drawImage(pixelSprites.boss,-48,-51,96,96);ctx.fillStyle='#e6b77d';ctx.fillRect(-31,-33,9,7);ctx.fillRect(22,-33,9,7);ctx.fillStyle='#f06a78';ctx.fillRect(-8,-7,6,4);ctx.fillRect(3,-7,6,4);ctx.fillStyle='#f1c58d';ctx.fillRect(-5,-50,10,8);ctx.filter='none';ctx.restore()}
 let px=W/2,py=H/2,walk=Math.sin(elapsed*13)*Math.min(1,Math.hypot(joy.x,joy.y)+Math.abs(player.vx||0)/500)*2.2;
-ctx.save();ctx.translate(px,py+walk);ctx.rotate(player.face);ctx.fillStyle='#080a12';ctx.beginPath();ctx.ellipse(0,18,18,8,0,0,Math.PI*2);ctx.fill();ctx.imageSmoothingEnabled=false;if(quality==='high'){ctx.shadowColor='#d87964';ctx.shadowBlur=player.invuln>0?12:5}if(player.invuln>0)ctx.globalAlpha=.72+.28*Math.sin(elapsed*35);ctx.drawImage(pixelSprites.hero,-24,-32,48,64);
+ctx.save();ctx.translate(px,py+walk);ctx.scale(Math.cos(player.face)<0?-1:1,1);ctx.fillStyle='#080a12';ctx.beginPath();ctx.ellipse(0,18,18,8,0,0,Math.PI*2);ctx.fill();ctx.imageSmoothingEnabled=false;if(quality==='high'){ctx.shadowColor='#d87964';ctx.shadowBlur=player.invuln>0?12:5}if(player.invuln>0)ctx.globalAlpha=.72+.28*Math.sin(elapsed*35);ctx.drawImage(pixelSprites.hero,-24,-32,48,64);
 ctx.fillStyle='#35263a';ctx.beginPath();ctx.moveTo(-15,7);ctx.lineTo(-23,21);ctx.lineTo(-9,18);ctx.closePath();ctx.fill();
 ctx.fillStyle='#5a4356';ctx.fillRect(-18,0,8,14);ctx.fillStyle='#c89a7c';ctx.fillRect(-16,2,4,8);
 ctx.fillStyle='#3c3340';ctx.fillRect(8,-2,5,19);ctx.fillStyle='#aebbc9';ctx.fillRect(10,-11,4,25);ctx.fillStyle='#edf2ed';ctx.beginPath();ctx.moveTo(10,-11);ctx.lineTo(12,-19);ctx.lineTo(14,-11);ctx.fill();ctx.fillStyle='#d3a66e';ctx.fillRect(7,4,10,3);ctx.fillStyle='#f3d39b';ctx.fillRect(10,19,4,5);ctx.restore();ctx.globalAlpha=1;ctx.shadowBlur=0;
 for(let f of slashFx){ctx.save();ctx.globalAlpha=Math.max(0,f.life/f.max);ctx.strokeStyle=f.color;ctx.lineWidth=5;if(quality==='high'){ctx.shadowColor=f.color;ctx.shadowBlur=8}ctx.beginPath();ctx.arc(f.x+ox,f.y+oy,56,f.a-.9+(1-f.life/f.max)*.15,f.a+.9-(1-f.life/f.max)*.15);ctx.stroke();ctx.restore()}
-for(let w of skillWaves){ctx.save();ctx.globalAlpha=Math.min(1,w.life*3);ctx.strokeStyle=w.color;ctx.lineWidth=w.line?4:5;if(quality==='high'){ctx.shadowColor=w.color;ctx.shadowBlur=9}if(w.line){ctx.beginPath();ctx.moveTo(w.x1+ox,w.y1+oy);ctx.lineTo(w.x2+ox,w.y2+oy);ctx.stroke()}else{let progress=1-w.life/(w.max===235?.55:.42);ctx.beginPath();ctx.arc(w.x+ox,w.y+oy,w.r+(w.max-w.r)*progress,0,Math.PI*2);ctx.stroke()}ctx.restore()}for(let p of particles){ctx.globalAlpha=Math.max(0,p.life/.7);ctx.fillStyle=p.color;ctx.fillRect(p.x+ox,p.y+oy,p.size,p.size)}ctx.globalAlpha=1;for(let t of texts){ctx.globalAlpha=Math.min(1,t.life*2);ctx.fillStyle=t.color;ctx.font='800 13px Manrope';ctx.textAlign='center';ctx.fillText(t.t,t.x+ox,t.y+oy)}ctx.globalAlpha=1;
+for(let w of skillWaves){ctx.save();ctx.globalAlpha=Math.min(1,w.life*3);ctx.strokeStyle=w.color;ctx.lineWidth=w.line?4:5;if(quality==='high'){ctx.shadowColor=w.color;ctx.shadowBlur=9}if(w.line){ctx.beginPath();ctx.moveTo(w.x1+ox,w.y1+oy);ctx.lineTo(w.x2+ox,w.y2+oy);ctx.stroke()}else{let progress=1-Math.max(0,Math.min(1,w.life/(w.duration||.5)));let radius=Math.max(0,w.r+(w.max-w.r)*progress);if(radius>0){ctx.beginPath();ctx.arc(w.x+ox,w.y+oy,radius,0,Math.PI*2);ctx.stroke()}}ctx.restore()}for(let p of particles){ctx.globalAlpha=Math.max(0,p.life/.7);ctx.fillStyle=p.color;ctx.fillRect(p.x+ox,p.y+oy,p.size,p.size)}ctx.globalAlpha=1;for(let t of texts){ctx.globalAlpha=Math.min(1,t.life*2);ctx.fillStyle=t.color;ctx.font='800 13px Manrope';ctx.textAlign='center';ctx.fillText(t.t,t.x+ox,t.y+oy)}ctx.globalAlpha=1;
 if(player.attackCd>player.attackRate-.09){ctx.strokeStyle='#e8d0a6aa';ctx.lineWidth=3;ctx.beginPath();ctx.arc(px,py,55,player.face-.75,player.face+.75);ctx.stroke()}ctx.restore();
 }
 function loop(now){if(!running)return;const frame=Math.min(.05,(now-last)/1000||0);last=now;accumulator=Math.min(.08,accumulator+frame);try{const fixed=1/60;let steps=0;while(accumulator>=fixed&&steps<4){update(fixed);accumulator-=fixed;steps++}if(steps===4)accumulator=0;const step=quality==='low'?1000/35:quality==='medium'?1000/45:0;if(!step||now-drawClock>=step){draw();drawClock=now}if((autosaveClock+=frame)>=6){autosaveClock=0;save()}}catch(err){console.error('SOULSLAYER render error:',err);const m=$('message');if(m)m.textContent='ОШИБКА ИГРЫ: '+(err&&err.message?err.message:'unknown');}requestAnimationFrame(loop)}
