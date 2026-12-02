@@ -417,31 +417,26 @@ function drawRoomObstacles(ox,oy){
 }
 
 function drawRoomArchitecture(ox,oy,theme){
- if(!currentRoom)return;const t=currentRoom.type;
- ctx.save();ctx.imageSmoothingEnabled=false;
- // Raised room perimeter with visible masonry joints and real door openings.
- const has=(dir)=>currentRoom.connections.some(id=>{const n=dungeon?.byId[id];if(!n)return false;const dx=n.grid.x-currentRoom.grid.x,dy=n.grid.y-currentRoom.grid.y;return dir==='N'?dy<0:dir==='S'?dy>0:dir==='W'?dx<0:dx>0});
- const hwall=(x,w,y)=>{ctx.fillStyle='#171923';ctx.fillRect(x+ox,y+oy,w,30);ctx.fillStyle='#4c4c58';ctx.fillRect(x+ox,y+oy,w,8);ctx.fillStyle='#292b38';for(let q=0;q<w;q+=52){ctx.fillRect(x+ox+q+2,y+oy+10,46,17);ctx.fillStyle='#67616b';ctx.fillRect(x+ox+q+3,y+oy+10,44,3);ctx.fillStyle='#292b38'}};
- const vwall=(x,y,h)=>{ctx.fillStyle='#171923';ctx.fillRect(x+ox,y+oy,30,h);ctx.fillStyle='#4c4c58';ctx.fillRect(x+ox,y+oy,8,h);ctx.fillStyle='#292b38';for(let q=0;q<h;q+=52){ctx.fillRect(x+ox+10,y+oy+q+2,17,46);ctx.fillStyle='#67616b';ctx.fillRect(x+ox+10,y+oy+q+3,3,44);ctx.fillStyle='#292b38'}};
+ if(!currentRoom)return;const t=currentRoom.type,accent=theme.accent||'#b78b79';ctx.save();ctx.imageSmoothingEnabled=false;
+ const has=dir=>currentRoom.connections.some(id=>{const n=dungeon?.byId[id];if(!n)return false;const dx=n.grid.x-currentRoom.grid.x,dy=n.grid.y-currentRoom.grid.y;return dir==='N'?dy<0:dir==='S'?dy>0:dir==='W'?dx<0:dx>0});
+ const hwall=(x,w,y)=>{ctx.fillStyle='#0c101a';ctx.fillRect(x+ox,y+oy+5,w,31);ctx.fillStyle='#242633';ctx.fillRect(x+ox,y+oy,w,27);ctx.fillStyle='#66606a';ctx.fillRect(x+ox,y+oy,w,5);ctx.fillStyle='#393744';ctx.fillRect(x+ox,y+oy+6,w,3);for(let q=0;q<w;q+=52){ctx.fillStyle='#393744';ctx.fillRect(x+ox+q+2,y+oy+11,46,13);ctx.fillStyle='#77707a';ctx.fillRect(x+ox+q+4,y+oy+11,42,2);ctx.fillStyle='#171b27';ctx.fillRect(x+ox+q+24,y+oy+17,2,5)}};
+ const vwall=(x,y,h)=>{ctx.fillStyle='#0c101a';ctx.fillRect(x+ox+5,y+oy,31,h);ctx.fillStyle='#242633';ctx.fillRect(x+ox,y+oy,27,h);ctx.fillStyle='#66606a';ctx.fillRect(x+ox,y+oy,5,h);ctx.fillStyle='#393744';ctx.fillRect(x+ox+6,y+oy,3,h);for(let q=0;q<h;q+=52){ctx.fillStyle='#393744';ctx.fillRect(x+ox+11,y+oy+q+2,13,46);ctx.fillStyle='#77707a';ctx.fillRect(x+ox+11,y+oy+q+4,2,42)}};
  if(has('N')){hwall(-535,465,-535);hwall(70,465,-535)}else hwall(-535,1070,-535);
  if(has('S')){hwall(-535,465,505);hwall(70,465,505)}else hwall(-535,1070,505);
  if(has('W')){vwall(-535,-535,465);vwall(-535,70,465)}else vwall(-535,-535,1070);
  if(has('E')){vwall(505,-535,465);vwall(505,70,465)}else vwall(505,-535,1070);
- // Door lintels and floor thresholds; all entrances are aligned to map connections.
- const door=(x,y,vertical)=>{ctx.fillStyle='#171923';ctx.fillRect(x+ox-(vertical?14:65),y+oy-(vertical?65:14),vertical?28:130,vertical?130:28);ctx.strokeStyle=theme.accent;ctx.lineWidth=4;ctx.strokeRect(x+ox-(vertical?14:65),y+oy-(vertical?65:14),vertical?28:130,vertical?130:28);ctx.fillStyle='#9cecff';ctx.globalAlpha=.28;ctx.fillRect(x+ox-(vertical?5:53),y+oy-(vertical?53:5),vertical?10:106,vertical?106:10);ctx.globalAlpha=1};
+ for(const [x,y] of [[-510,-510],[510,-510],[-510,510],[510,510]]){ctx.fillStyle='#111521';ctx.fillRect(ox+x-17,oy+y-17,34,34);ctx.fillStyle='#4c4654';ctx.fillRect(ox+x-14,oy+y-14,28,28);ctx.fillStyle='#81727a';ctx.fillRect(ox+x-14,oy+y-14,28,4);ctx.fillStyle='#272735';ctx.fillRect(ox+x-9,oy+y-8,18,17);ctx.fillStyle=t==='altar'||t==='event'?'#b89aff':'#e0a66d';ctx.fillRect(ox+x-2,oy+y-11,4,9);if(quality==='high'){ctx.globalAlpha=.14;ctx.fillRect(ox+x-12,oy+y-19,24,25);ctx.globalAlpha=1}}
+ const door=(x,y,vertical)=>{const px=ox+x,py=oy+y,w=vertical?34:138,h=vertical?138:34;ctx.fillStyle='#111521';ctx.fillRect(px-w/2-5,py-h/2-5,w+10,h+10);ctx.fillStyle='#75606a';ctx.fillRect(px-w/2,py-h/2,w,h);ctx.fillStyle='#292936';ctx.fillRect(px-w/2+5,py-h/2+5,w-10,h-10);ctx.strokeStyle=accent;ctx.lineWidth=3;ctx.strokeRect(px-w/2+2,py-h/2+2,w-4,h-4);ctx.fillStyle='#c8a477';ctx.fillRect(px-4,py-h/2-8,8,8);ctx.fillStyle='#9cecff';ctx.globalAlpha=.22;ctx.fillRect(px-(vertical?4:52),py-(vertical?52:4),vertical?8:104,vertical?104:8);ctx.globalAlpha=1;ctx.fillStyle='#d9c49d';ctx.fillRect(px-2,py-2,4,4)};
  for(const id of currentRoom.connections){const n=dungeon?.byId[id];if(!n)continue;const dx=n.grid.x-currentRoom.grid.x,dy=n.grid.y-currentRoom.grid.y;if(dx)door(Math.sign(dx)*465,0,true);else door(0,Math.sign(dy)*465,false)}
- // Room-specific floor inlays make the plan readable even before enemies appear.
- ctx.globalAlpha=.22;ctx.strokeStyle=theme.accent;ctx.lineWidth=3;
- if(t==='boss'||t==='miniboss'){ctx.beginPath();ctx.arc(ox,oy,255,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(ox,oy,190,0,Math.PI*2);ctx.stroke();for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.beginPath();ctx.moveTo(ox+Math.cos(a)*190,oy+Math.sin(a)*190);ctx.lineTo(ox+Math.cos(a)*255,oy+Math.sin(a)*255);ctx.stroke()}}
- else if(t==='trap'){for(let y=-300;y<=300;y+=150){ctx.beginPath();ctx.moveTo(ox-285,oy+y);ctx.lineTo(ox+285,oy+y);ctx.stroke()}}
- else if(t==='altar'||t==='treasure'||t==='event'){ctx.beginPath();ctx.arc(ox,oy-165,145,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(ox,oy-165,115,0,Math.PI*2);ctx.stroke()}
- else if(t==='shop'||t==='rest'){ctx.strokeRect(ox-390,oy-330,780,660)}
- else {ctx.strokeRect(ox-365,oy-365,730,730)}
- ctx.globalAlpha=1;
- // Corner torches, cheap flat shapes, no expensive blur on mobile.
- const torch=(x,y)=>{ctx.fillStyle='#30252c';ctx.fillRect(ox+x-5,oy+y-8,10,18);ctx.fillStyle=t==='altar'||t==='event'?'#b89aff':'#f0a35e';ctx.fillRect(ox+x-2,oy+y-15,4,9);if(quality==='high'){ctx.globalAlpha=.22;ctx.fillRect(ox+x-9,oy+y-22,18,20);ctx.globalAlpha=1}};
- for(const x of [-470,470])for(const y of [-470,470])torch(x,y);
- ctx.restore();
+ ctx.globalAlpha=.27;ctx.strokeStyle=accent;ctx.lineWidth=3;
+ if(t==='boss'||t==='miniboss'){for(const r of [290,245,195]){ctx.beginPath();ctx.arc(ox,oy,r,0,Math.PI*2);ctx.stroke()}for(let i=0;i<12;i++){const a=i*Math.PI/6;ctx.beginPath();ctx.moveTo(ox+Math.cos(a)*195,oy+Math.sin(a)*195);ctx.lineTo(ox+Math.cos(a)*290,oy+Math.sin(a)*290);ctx.stroke()}}
+ else if(t==='trap'){for(let y=-320;y<=320;y+=128){ctx.beginPath();ctx.moveTo(ox-340,oy+y);ctx.lineTo(ox+340,oy+y);ctx.stroke()}for(let x=-320;x<=320;x+=128){ctx.beginPath();ctx.moveTo(ox+x,oy-340);ctx.lineTo(ox+x,oy+340);ctx.stroke()}}
+ else if(t==='altar'||t==='treasure'||t==='event'){for(const r of [155,125,88]){ctx.beginPath();ctx.arc(ox,oy-165,r,0,Math.PI*2);ctx.stroke()}for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.beginPath();ctx.moveTo(ox+Math.cos(a)*125,oy-165+Math.sin(a)*125);ctx.lineTo(ox+Math.cos(a)*155,oy-165+Math.sin(a)*155);ctx.stroke()}}
+ else{ctx.strokeRect(ox-390,oy-360,780,720);for(const x of [-260,-130,0,130,260]){ctx.beginPath();ctx.moveTo(ox+x,oy-345);ctx.lineTo(ox+x,oy+345);ctx.stroke()}for(const y of [-260,-130,0,130,260]){ctx.beginPath();ctx.moveTo(ox-375,oy+y);ctx.lineTo(ox+375,oy+y);ctx.stroke()}}
+ ctx.globalAlpha=1;const seed=(roomIndex*7919+(t.length*31))>>>0;
+ for(let i=0;i<30;i++){const x=ox+((seed+i*137)%760)-380,y=oy+((seed*3+i*191)%700)-350;ctx.fillStyle=i%3===0?'#a58d7a':'#080d17';ctx.globalAlpha=i%3===0?.16:.22;ctx.fillRect(x,y,2+(i%3),2);if(i%5===0){ctx.strokeStyle='#090d16';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+5,y+7);ctx.lineTo(x+2,y+12);ctx.stroke()}}
+ ctx.globalAlpha=1;const torch=(x,y)=>{ctx.fillStyle='#30252c';ctx.fillRect(ox+x-5,oy+y-8,10,18);ctx.fillStyle=t==='altar'||t==='event'?'#b89aff':'#f0a35e';ctx.fillRect(ox+x-2,oy+y-15,4,9);if(quality==='high'){ctx.globalAlpha=.18;ctx.fillRect(ox+x-10,oy+y-22,20,22);ctx.globalAlpha=1}};
+ for(const x of [-470,470])for(const y of [-470,470])torch(x,y);ctx.restore();
 }
 function drawRoomFeature(ox,oy){
  if(!currentRoom)return;const type=currentRoom.type,x=ox,y=oy-165;ctx.save();ctx.imageSmoothingEnabled=false;
@@ -457,7 +452,7 @@ function drawRoomFeature(ox,oy){
 }
 
 function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);let ox=W/2-player.x,oy=H/2-player.y;ctx.save();if(shake)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);ctx.fillStyle='#111522';ctx.fillRect(0,0,W,H);
-const roomPalette={shop:0,rest:0,altar:3,treasure:2,trap:1,challenge:2,event:3,boss:2,miniboss:1};let baseTheme=arenaPalettes[roomPalette[currentRoom?.type]??((roomIndex-1)%arenaPalettes.length)],theme=roomFloorTheme(currentRoom?.type,baseTheme);const backdrop=getRoomBackdrop(theme);ctx.drawImage(backdrop,ox-535,oy-535);for(const door of roomExits){let gx=door.x+ox,gy=door.y+oy;ctx.save();ctx.shadowColor='#8ce8ff';ctx.shadowBlur=quality==='low'?0:16;ctx.strokeStyle=door.type==='treasure'?'#f2ca80':'#a9eaff';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(gx,gy,23,34,0,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#9cecff22';ctx.fill();ctx.restore();ctx.fillStyle='#d9f8ff';ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.fillText(door.label.slice(0,18),gx,gy+48)}drawRoomObstacles(ox,oy);for(let o of orbs){let x=o.x+ox,y=o.y+oy;ctx.fillStyle='#b38aff';if(quality==='high'){ctx.shadowColor='#9b73ff';ctx.shadowBlur=8}ctx.fillRect(x-4,y-4,8,8);ctx.shadowBlur=0}
+const roomPalette={shop:0,rest:0,altar:3,treasure:2,trap:1,challenge:2,event:3,boss:2,miniboss:1};let baseTheme=arenaPalettes[roomPalette[currentRoom?.type]??((roomIndex-1)%arenaPalettes.length)],theme=roomFloorTheme(currentRoom?.type,baseTheme);const backdrop=getRoomBackdrop(theme);ctx.drawImage(backdrop,ox-535,oy-535);drawRoomArchitecture(ox,oy,theme);drawRoomFeature(ox,oy);for(const door of roomExits){let gx=door.x+ox,gy=door.y+oy;ctx.save();ctx.shadowColor='#8ce8ff';ctx.shadowBlur=quality==='low'?0:16;ctx.strokeStyle=door.type==='treasure'?'#f2ca80':'#a9eaff';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(gx,gy,23,34,0,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#9cecff22';ctx.fill();ctx.restore();ctx.fillStyle='#d9f8ff';ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.fillText(door.label.slice(0,18),gx,gy+48)}drawRoomObstacles(ox,oy);for(let o of orbs){let x=o.x+ox,y=o.y+oy;ctx.fillStyle='#b38aff';if(quality==='high'){ctx.shadowColor='#9b73ff';ctx.shadowBlur=8}ctx.fillRect(x-4,y-4,8,8);ctx.shadowBlur=0}
 for(let shot of enemyShots){let x=shot.x+ox,y=shot.y+oy;ctx.fillStyle='#b7a5ff';if(quality==='high'){ctx.shadowColor='#9478ff';ctx.shadowBlur=8}ctx.beginPath();ctx.arc(x,y,shot.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0}
 for(let h of hazards){let p=1-h.life/h.max;ctx.save();ctx.globalAlpha=.35+.55*(1-p);ctx.strokeStyle=h.color;ctx.lineWidth=3;if(quality==='high'){ctx.shadowColor=h.color;ctx.shadowBlur=8}ctx.beginPath();ctx.arc(h.x+ox,h.y+oy,h.r*(.45+.55*p),0,Math.PI*2);ctx.stroke();ctx.restore()}
 for(let e of enemies){
