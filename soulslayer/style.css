@@ -367,3 +367,9 @@ button.secondary{background:linear-gradient(145deg,#393044,#171c2a);border-color
 #dungeonMapCanvas{border:1px solid #a8897277;border-radius:8px}
 @media(max-width:700px){#roomHud{gap:6px!important;padding:6px 8px!important}#roomHud b{font-size:8px!important}#roomHud span{font-size:7px!important}#abilitybar .ability{border-radius:8px}.panel:after{inset:4px}.rightstats span{border-radius:6px}}
 @media(prefers-reduced-motion:reduce){button,.ability,.panel{transition:none!important}}
+
+/* Combat clarity: target panel, elemental statuses and elite affixes */
+#targetHud{position:absolute;top:190px;left:50%;transform:translateX(-50%);width:min(250px,58vw);padding:7px 10px;border:1px solid #987b8b;border-radius:8px;background:linear-gradient(120deg,#111522eF,#211827eF);box-shadow:0 6px 18px #0008;z-index:4;pointer-events:none}
+.targetHead{display:flex;align-items:center;gap:7px;color:#f1d7c6;font-size:9px;letter-spacing:1px}.targetHead>span{color:#ef9d7b;font-size:14px}.targetHead b{flex:1;text-align:left}.targetHead small{font-size:7px;color:#c3a8c5;letter-spacing:.5px}.targetbar{height:5px;margin-top:6px;border-radius:6px;background:#090b13;overflow:hidden}.targetbar i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#9c3448,#e88a72);transition:width .12s}
+@media(max-width:700px){#targetHud{top:calc(env(safe-area-inset-top) + 190px);width:min(230px,64vw);padding:6px 8px}.targetHead{font-size:8px}.targetHead small{font-size:6px}}
+@media(orientation:landscape) and (max-height:520px){#targetHud{top:calc(env(safe-area-inset-top) + 112px);left:50%;width:210px}}
