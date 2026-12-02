@@ -469,7 +469,7 @@ function drawEnemyDetail(e,x,y,r){
   ctx.fillStyle='#b68a66';ctx.fillRect(-r*.58,-r*.12,r*.24,r*.2);
   ctx.fillRect(r*.34,-r*.12,r*.24,r*.2);
   ctx.fillStyle='#e0bd8b';ctx.fillRect(-r*.16,-r*.56,r*.32,Math.max(2,r*.1));
- }else if(kind==='hound){
+ }else if(kind==='hound'){
   ctx.fillStyle='#e4a06e';ctx.fillRect(-r*.62,-r*.12,r*.22,r*.16);
   ctx.fillRect(r*.38,-r*.12,r*.22,r*.16);
   ctx.fillStyle='#2b171b';ctx.fillRect(r*.36,r*.18,r*.22,Math.max(2,r*.1));
