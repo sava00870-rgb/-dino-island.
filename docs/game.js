@@ -261,11 +261,11 @@ function spawn(){
  if(roomCleared||roomGoal<=0||roomKills>=roomGoal)return;let a=Math.random()*Math.PI*2,d=260+Math.random()*170,x=player.x+Math.cos(a)*d,y=player.y+Math.sin(a)*d;
  x=Math.max(roomCenterX-490,Math.min(roomCenterX+490,x));y=Math.max(roomCenterY-490,Math.min(roomCenterY+490,y));
  const elite=Math.random()<(currentRoom?.spawnRules?.eliteChance??(kills>8?.16:0)),roll=Math.random();
- let kind=currentRoom?.type==='trap'&&roll<.42?'hound':currentRoom?.type==='challenge'&&roll<.48?'brute':currentRoom?.type==='event'&&roll<.24?'summoner':roll<.08?'summoner':roll<.22?'cultist':roll<.40?'hound':roll<.56?'wraith':roll<.76?'brute':'skeleton';
- const brute=kind==='brute',hound=kind==='hound',wraith=kind==='wraith',cultist=kind==='cultist',summoner=kind==='summoner';
- const hp=(brute?100:summoner?66:cultist?38:hound?30:wraith?48:42)*(1+elapsed/150+(wave-1)*.08)*(currentRoom?.spawnRules?.hpMultiplier||1)*(elite?2.2:1);
+ let kind=currentRoom?.type==='trap'&&roll<.42?'hound':currentRoom?.type==='challenge'&&roll<.48?'brute':currentRoom?.type==='event'&&roll<.24?'summoner':roll<.08?'summoner':roll<.19?'cultist':roll<.31?'assassin':roll<.43?'hound':roll<.56?'wraith':roll<.76?'brute':'skeleton';
+ const brute=kind==='brute',hound=kind==='hound',wraith=kind==='wraith',cultist=kind==='cultist',summoner=kind==='summoner',assassin=kind==='assassin';
+ const hp=(brute?100:summoner?66:cultist?38:assassin?44:hound?30:wraith?48:42)*(1+elapsed/150+(wave-1)*.08)*(currentRoom?.spawnRules?.hpMultiplier||1)*(elite?2.2:1);
  if(enemies.length>=(currentRoom?.spawnRules?.maxEnemies||(quality==='low'?18:quality==='medium'?26:34)))return;
- enemies.push({x,y,kind,r:brute?17:summoner?14:hound?10:12,hp,maxHp:hp,speed:(brute?45:summoner?43:cultist?50:hound?112:wraith?82:72)*(1+elapsed/400)*(currentRoom?.spawnRules?.speedMultiplier||1),damage:brute?18:summoner?10:cultist?12:hound?7:wraith?11:9,elite,brute,cd:0,shootCd:1.1+Math.random(),summonCd:4.5+Math.random()*2,summonWindup:0,phase:Math.random()*6,flash:0,freeze:0});
+ enemies.push({x,y,kind,r:brute?17:summoner?14:hound?10:assassin?11:12,hp,maxHp:hp,speed:(brute?45:summoner?43:cultist?50:assassin?104:hound?112:wraith?82:72)*(1+elapsed/400)*(currentRoom?.spawnRules?.speedMultiplier||1),damage:brute?18:summoner?10:cultist?12:assassin?13:hound?7:wraith?11:9,elite,brute,cd:0,shootCd:1.1+Math.random(),summonCd:4.5+Math.random()*2,summonWindup:0,phase:Math.random()*6,flash:0,freeze:0});
 }
 function enterNextRoom(){if(nearDoor)enterDungeonRoom(nearDoor.to)}
 function spawnBoss(isMini=false){let a=Math.random()*Math.PI*2,maxHp=isMini?520+roomIndex*18:1250+roomIndex*35;boss={x:player.x+Math.cos(a)*390,y:player.y+Math.sin(a)*390,r:isMini?28:35,hp:maxHp,maxHp,phase:1,cd:1.2,flash:0,isMini};$('bossname').textContent=isMini?'СТРАЖ ПЕПЛА':'ВЛАДЫКА ПЕПЛА · ФАЗА I';$('message').textContent=isMini?'МИНИ-БОСС ОХРАНЯЕТ СОКРОВИЩА':'ДРЕВНЯЯ СУЩНОСТЬ ПРОБУДИЛАСЬ';}
@@ -311,6 +311,8 @@ function update(dt){
    if(e.summonWindup>0){e.summonWindup-=dt;if(e.summonWindup<=0){const cap=currentRoom?.spawnRules?.maxEnemies||(quality==='low'?15:quality==='medium'?22:28);for(let k=0;k<2&&enemies.length<cap;k++){const a=e.phase+k*Math.PI;enemies.push({x:e.x+Math.cos(a)*34,y:e.y+Math.sin(a)*34,kind:'skeleton',r:10,hp:26,maxHp:26,speed:78,damage:8,elite:false,brute:false,cd:0,phase:0,flash:0,freeze:0})}burst(e.x,e.y,'#c6a1ed',16);sound(440,.12,'triangle',.09)}}
    else if(e.summonCd<=0&&enemies.length<(currentRoom?.spawnRules?.maxEnemies||22)-2){e.summonWindup=.72;e.summonCd=7.2;floatText(e.x,e.y-30,'ПРИЗЫВ','#d4b7f4')}
    const speed=e.freeze>0?e.speed*.2:e.speed;if(d<185){e.x-=x/d*speed*dt;e.y-=y/d*speed*dt}else if(d>300){e.x+=x/d*speed*.55*dt;e.y+=y/d*speed*.55*dt}else{e.x+=Math.cos(e.phase*1.35)*speed*.55*dt;e.y+=Math.sin(e.phase*1.35)*speed*.55*dt}
+  }else if(e.kind==='assassin'){
+   e.cd-=dt;const moveSpeed=e.freeze>0?e.speed*.2:e.speed;if(e.cd<=0&&d<285){e.cd=2.7;e.chargeWindup=.38;e.tx=x/d*390;e.ty=y/d*390;floatText(e.x,e.y-22,'РЫВОК','#e7a8ff');burst(e.x,e.y,'#b47be8',5)}if(e.chargeWindup>0){e.chargeWindup-=dt;if(e.chargeWindup<=0)e.charge=.22}else if(e.charge>0){e.charge-=dt;e.x+=e.tx*dt;e.y+=e.ty*dt}else{const side=Math.sin(e.phase*2)>0?1:-1;e.x+=(x/d*.72+(-y/d)*side*.55)*moveSpeed*dt;e.y+=(y/d*.72+(x/d)*side*.55)*moveSpeed*dt}
   }else if(e.kind==='cultist'){
    e.shootCd-=dt;if(d<390&&e.shootCd<=0){e.shootCd=2.05;if(enemyShots.length<(quality==='low'?8:quality==='medium'?14:22))enemyShots.push({x:e.x,y:e.y,vx:x/d*190,vy:y/d*190,life:3,r:6,damage:e.damage});burst(e.x,e.y,'#9b8af0',4)}
    if(d<205){e.x-=x/d*e.speed*.95*dt;e.y-=y/d*e.speed*.95*dt}else if(d>290){e.x+=x/d*e.speed*.45*dt;e.y+=y/d*e.speed*.45*dt}else{e.x+=Math.cos(e.phase*1.4)*e.speed*.24*dt;e.y+=Math.sin(e.phase*1.4)*e.speed*.24*dt}
