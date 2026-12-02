@@ -334,3 +334,36 @@ button:active{transform:translateY(2px);box-shadow:0 2px 0 #351c2d,0 5px 14px #0
  #mapToggle{right:51px!important}
  #bountyHud{width:48vw!important}
 }
+
+/* SOULSLAYER — ASHEN CATHEDRAL VISUAL SYSTEM */
+:root{--sl-bg:#080b13;--sl-panel:#111622;--sl-panel2:#1b1b2a;--sl-gold:#edc98d;--sl-copper:#c47a62;--sl-bone:#e8dfd0;--sl-violet:#a88ce0;--sl-line:#75616b}
+#hud{font-variant-numeric:tabular-nums}
+.ui-icon{display:inline-grid;place-items:center;width:17px;height:17px;margin-right:4px;border:1px solid #d9b68177;border-radius:4px;background:linear-gradient(145deg,#3b3040,#151725);color:#f4d5a0;font-style:normal;font-size:10px;line-height:1;vertical-align:-2px;text-shadow:0 0 8px #f4d5a055}
+#gold:before{content:"◈";color:#f2ce83;margin-right:5px;font-size:12px}#kills:before{content:"⚔";color:#e78b83;margin-right:5px}#wave:before{content:"▦";color:#b6a0df;margin-right:5px}#time:before{content:"◷";color:#a8c8db;margin-right:5px}
+#roomText:before{content:"⌂";display:inline-grid;place-items:center;width:18px;height:18px;margin-right:6px;border:1px solid #d7b47b77;border-radius:5px;color:#f1d39c;background:#332a35;vertical-align:-3px}
+#bossbar{border:1px solid #9c6674;background:linear-gradient(90deg,#160e19ed,#251521ed,#160e19ed);box-shadow:0 0 0 2px #090b13,0 8px 28px #000b}#bossbar label:before{content:"♛";color:#f0c38e;margin-right:8px}
+#roomHud{display:flex;align-items:center;gap:12px;padding:9px 13px!important;border:1px solid #b4936c!important;border-radius:8px!important;background:linear-gradient(110deg,#0b111deF,#211c2bed 55%,#111523ef)!important;box-shadow:0 8px 24px #000a,inset 0 1px #fff2!important}
+#roomHud b{font:800 10px Cinzel,serif;letter-spacing:1.3px}#roomHud span{font-size:9px;letter-spacing:.5px}
+#message{border-radius:7px;background:linear-gradient(90deg,#101521dd,#211b2add);border:1px solid #8c6d7655;box-shadow:0 5px 18px #0008}
+.panel{border:1px solid #bd9879;background:radial-gradient(ellipse at 50% 0%,#77504425,transparent 52%),linear-gradient(145deg,#302838f8,#171927fa 60%,#0b111cfb);box-shadow:0 0 0 2px #090b13,0 24px 90px #000e,inset 0 1px #ffe4c022}
+.panel:after{content:"";position:absolute;inset:5px;border:1px solid #d2ad7a30;border-radius:10px;pointer-events:none}
+.panel .eyebrow{color:#e8b47e;text-shadow:0 0 12px #d8796344}.panel h2{color:#f2e3d0;text-shadow:0 2px 12px #000}
+button{font-family:Manrope,Arial,sans-serif}button span[aria-hidden="true"]{display:inline-grid;place-items:center;margin-right:7px;color:#f2d39c;font-size:15px;vertical-align:-1px;text-shadow:0 0 10px #f0c68b55}
+button.secondary{background:linear-gradient(145deg,#393044,#171c2a);border-color:#907982;box-shadow:inset 0 1px #fff2,0 5px 14px #0008}
+#play{min-width:210px;background:linear-gradient(135deg,#b85b50,#702d47 65%,#3d2942);border-color:#efb68a;box-shadow:0 5px 0 #3d1c2d,0 12px 28px #000a,inset 0 1px #fff4}
+#shopQuick{border:1px solid #d5ad7d;background:linear-gradient(145deg,#443342,#171723);color:#f4dcb8;box-shadow:0 4px 0 #211522,0 8px 18px #0008}
+.choice{border:1px solid #88717d;background:linear-gradient(135deg,#403044,#202435 58%,#141a27);box-shadow:inset 0 1px #fff2,0 8px 20px #0008}.choice:after{content:"";position:absolute;right:10px;top:10px;width:18px;height:18px;border:1px solid #d6b17c66;transform:rotate(45deg);opacity:.5}.choice strong{color:#f1c18e}
+.setting{padding:10px 12px;border:1px solid #79677966;border-radius:8px;background:linear-gradient(90deg,#111622,#252033);text-align:left}
+#mobile #dash{font-size:0;position:relative}#mobile #dash:before{content:"➤";display:block;font-size:20px;color:#ffe0b4;transform:rotate(-35deg)}#mobile #dash:after{content:"РЫВОК";display:block;font-size:7px;letter-spacing:1px;margin-top:2px}
+#stick{border-style:solid!important;border-width:2px!important}#stick:after{content:"✥";position:absolute;inset:0;display:grid;place-items:center;color:#e8c59b33;font-size:35px;pointer-events:none}
+#abilitybar .ability{border-radius:10px;border:1px solid #c0a0a0;background:linear-gradient(145deg,#47394c,#171c2b 72%);box-shadow:0 4px 0 #15111d,0 8px 18px #000a,inset 0 1px #fff3}
+#abilitybar .ability:after{content:"";position:absolute;inset:3px;border:1px solid #e8d0a522;border-radius:7px;pointer-events:none}
+#abilitybar .ability canvas{filter:drop-shadow(0 0 7px #d7b3ff99)}#abilitybar .ability span{min-width:16px;text-align:center;background:#080b13eF;border:1px solid #c7a47b77;border-radius:4px;padding:2px 4px}
+#comboHud{border-color:#e5b477;background:linear-gradient(90deg,#251b25,#3b2a31);box-shadow:0 0 18px #dca36a44}
+#bountyHud{border:1px solid #a8897277!important;border-radius:8px!important;background:linear-gradient(110deg,#101722ed,#282033ed)!important}
+#pauseToggle,#mapToggle{border:1px solid #c09b78!important;background:linear-gradient(145deg,#393044,#131a28)!important;box-shadow:0 4px 0 #17121d,0 8px 18px #0009!important}
+#pauseToggle:before{content:"Ⅱ";color:#f3d5a4}#mapToggle:before{content:"⌖";color:#f3d5a4}
+#doorPrompt{border:1px solid #c7a77c!important;border-radius:9px!important;background:linear-gradient(145deg,#25283a,#111723)!important}
+#dungeonMapCanvas{border:1px solid #a8897277;border-radius:8px}
+@media(max-width:700px){#roomHud{gap:6px!important;padding:6px 8px!important}#roomHud b{font-size:8px!important}#roomHud span{font-size:7px!important}#abilitybar .ability{border-radius:8px}.panel:after{inset:4px}.rightstats span{border-radius:6px}}
+@media(prefers-reduced-motion:reduce){button,.ability,.panel{transition:none!important}}
