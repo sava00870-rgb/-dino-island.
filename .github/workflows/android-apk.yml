@@ -3,10 +3,12 @@ name: Build SOULSLAYER Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [soulslayer]
+    branches:
+      - soulslayer
     paths:
-      - 'docs/**'
-      - '.github/workflows/android-apk.yml'
+      - "soulslayer/**"
+      - "docs/**"
+      - ".github/workflows/android-apk.yml"
 
 permissions:
   contents: read
@@ -15,31 +17,40 @@ jobs:
   build-apk:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout SOULSLAYER branch
+        uses: actions/checkout@v4
         with:
           ref: soulslayer
-      - uses: actions/setup-node@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 22
-      - uses: actions/setup-java@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: "21"
+
       - name: Prepare Capacitor Android project
         run: |
           mkdir -p www
-          cp -R docs/. www/
+          cp -R soulslayer/. www/
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
           npx cap init SOULSLAYER com.sava00870.soulslayer --web-dir=www
           npx cap add android
           npx cap sync android
+
       - name: Build debug APK
+        working-directory: android
         run: |
-          cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-      - uses: actions/upload-artifact@v4
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
           name: SOULSLAYER-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
